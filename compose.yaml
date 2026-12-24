@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: homework8
+      POSTGRES_USER: homework8
+      POSTGRES_PASSWORD: homework8pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - homework8-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homework8 -d homework8"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  web_app:
+    build: ./web_app
+    environment:
+      DB_HOST: db
+      POSTGRES_DB: homework8
+      POSTGRES_USER: homework8
+      POSTGRES_PASSWORD: homework8pass
+    ports:
+      - "6700:6700"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - homework8-net
+
+  db_client:
+    build: ./db_client
+    environment:
+      DB_HOST: db
+      POSTGRES_DB: homework8
+      POSTGRES_USER: homework8
+      POSTGRES_PASSWORD: homework8pass
+    ports:
+      - "6701:6701"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - homework8-net
+
+networks:
+  homework8-net:
+    name: homework8-net
+    driver: bridge
+
+volumes:
+  postgres_data:
